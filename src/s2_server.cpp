@@ -69,6 +69,10 @@ namespace s2
                     << " -> " << res.status
                     << " (" << duration << "ms)" << std::endl; });
 
+        svr.Get("/", [](const httplib::Request&, httplib::Response& res) {
+            res.set_content("Hello World", "text/plain");
+        });
+
         svr.Post("/generate", [&](const httplib::Request& req, httplib::Response& res)
             {
                 PipelineParams pipelineParams;
