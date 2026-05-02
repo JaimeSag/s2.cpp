@@ -2,6 +2,9 @@
 #include "../third_party/json.hpp"
 // #define CPPHTTPLIB_OPENSSL_SUPPORT
 #include "../include/s2_server.h"
+#ifdef S2_EMBED_GUI
+#  include "../include/index_html.hpp"
+#endif
 #include <iostream>
 
 // httplib::SSLServer svr;
@@ -70,7 +73,15 @@ namespace s2
                     << " (" << duration << "ms)" << std::endl; });
 
         svr.Get("/", [](const httplib::Request&, httplib::Response& res) {
-            res.set_content("Hello World", "text/plain");
+#ifdef S2_EMBED_GUI
+            res.set_content(
+                reinterpret_cast<const char*>(gui_index_html),
+                gui_index_html_len,
+                "text/html; charset=utf-8"
+            );
+#else
+            res.status = 204;
+#endif
         });
 
         svr.Post("/generate", [&](const httplib::Request& req, httplib::Response& res)
